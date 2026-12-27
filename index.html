@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>习近平新时代中国特色社会主义思想概论 · 期末考试复习</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227b"></head>
+<link rel="stylesheet" href="assets/style.css?v=20261227c"></head>
 <body><div class="wrap">
 <header class="hero">
   <h1>习近平新时代中国特色社会主义思想概论</h1>
@@ -9,7 +9,7 @@
   <p class="meta">根据公开题库与课程复习资料整理，供个人复习参考；具体以本校教材、老师划重点和最新表述为准。</p>
 </header>
 <nav>
-  <a href="#points">高频考点</a><a href="#single">单选题</a><a href="#multi">多选题</a><a href="#fill">填空题</a><a href="#short">简答题</a><a href="#wrong">错题本</a><a href="#stats">做题统计</a><a href="#quick">关键词速记</a>
+  <a href="#points">高频考点</a><a href="#single">单选题</a><a href="#multi">多选题</a><a href="#fill">填空题</a><a href="#short">简答题</a><a href="javascript:void(0)" onclick="openWrongDrawer()">错题本</a><a href="#stats">做题统计</a><a href="#quick">关键词速记</a>
 </nav>
 <section id="points">
   <h2>一、高频考点</h2>
@@ -56,7 +56,6 @@
 <section id="quiz"><h2>二、选择题练习</h2><div class="progress"><i id="bar"></i></div><div id="score" class="small"></div><div id="single"></div><div id="multi"></div><button class="act ghost" onclick="resetQuiz()">清空答题记录</button></section>
 <section id="fill"><h2>三、填空题</h2><div id="fills"></div></section>
 <section id="short"><h2>四、简答题（先背框架，再展开）</h2><div id="shorts"></div></section>
-<section id="wrong"><h2>五、错题本</h2><div id="wrongList"></div></section>
 <section id="stats"><h2>六、做题统计</h2><div id="statsBox"></div></section>
 <section id="quick"><h2>七、关键词速记表</h2>
 <table class="tbl"><thead><tr><th>考点</th><th>关键词</th></tr></thead><tbody>
@@ -77,6 +76,11 @@
 <tr><td>党建</td><td>政治建设摆在首位；关键在严</td></tr>
 <tr><td>生态/外交</td><td>三条控制线；共商共建共享；2013莫斯科国际关系学院</td></tr>
 </tbody></table></section>
+<aside id="wrongDrawer" class="wrong-drawer" aria-label="错题本">
+  <div class="wrong-head"><b>📕 错题本</b><button class="act ghost" onclick="closeWrongDrawer()">关闭 ×</button></div>
+  <div id="wrongList"></div>
+</aside>
+<button id="wrongFab" class="wrong-fab" onclick="toggleWrongDrawer()">📕 错题本（<span id="wrongCount">0</span>）</button>
 <footer>仅供个人期末复习使用 · 以本校教材和老师最新要求为准</footer>
 </div>
-<script src="assets/app.js?v=20261227b"></script></body></html>
+<script src="assets/app.js?v=20261227c"></script></body></html>

@@ -260,11 +260,12 @@ function wrongItems(){
 }
 function renderWrong(){
  const host=document.getElementById('wrongList');if(!host)return;
- const list=wrongItems();
+ const list=wrongItems();const wc=document.getElementById('wrongCount');if(wc)wc.textContent=list.length;
  if(!list.length){host.innerHTML='<p class="small">暂无错题。单选题答错、多选题提交错误、填空题检查错误会自动进入这里。</p>';return;}
  host.innerHTML=list.map(it=>{const ex=it.x.e||it.x.ans||'';return `<div class="wrong-item"><div class="wq"><span class="pill">${it.kind}</span>${it.x.q}</div><div class="wa">你的答案：${it.your}</div><div class="wb">正确答案：${it.right}</div><div class="wa"><b>错误解析：</b>${ex}</div><div><button class="act" onclick="redoWrong('${it.type}',${it.i})">重做本题</button></div></div>`;}).join('');
 }
 function redoWrong(type,i){
+ closeWrongDrawer();
  if(type==='s'){delete state['s'+i];save();renderSingle();applyState();setTimeout(()=>{const el=document.querySelector('[data-t="s'+i+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
  else if(type==='m'){delete state['m'+i];delete state['m'+i+'_ok'];save();renderMulti();applyState();setTimeout(()=>{const el=document.querySelector('[data-t="m'+i+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
  else{delete state['fill'+i];save();renderFills();renderWrong();setTimeout(()=>{const el=document.getElementById('f_'+i+'_1');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
@@ -283,6 +284,9 @@ function renderStats(){
  h+=rows.map(r=>`<tr><td>${r.name}</td><td>${r.done}/${r.total}</td><td>${r.ok}</td><td>${r.done?Math.round(r.ok*100/r.done)+'%':'—'}</td></tr>`).join('')+`</tbody></table><p class="small">目标参考：客观题正确率达到80%以上、错题清零，可进入模拟卷或重点背诵。</p>`;
  host.innerHTML=h;
 }
+function openWrongDrawer(){renderWrong();const d=document.getElementById('wrongDrawer');if(d)d.classList.add('open');}
+function closeWrongDrawer(){const d=document.getElementById('wrongDrawer');if(d)d.classList.remove('open');}
+function toggleWrongDrawer(){const d=document.getElementById('wrongDrawer');if(d&&d.classList.contains('open'))closeWrongDrawer();else openWrongDrawer();}
 function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderStats();}
 renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderStats();
 shorts.forEach((x,i)=>{const c=document.getElementById('sk_'+i);if(c)c.checked=!!state['short'+i];});
