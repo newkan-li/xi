@@ -224,10 +224,10 @@ let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e)
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 const $=s=>document.querySelector(s);
 function renderSingle(){
- $('#single').innerHTML='<h3>（一）单选题</h3>'+single.map((x,i)=>`<div class="q"><div class="stem"><span class="tag">单选</span>${i+1}. ${x.q}</div>${x.o.map((o,j)=>`<button class="opt" data-t="s${i}" data-i="${j}" onclick="pick('s${i}',${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}<div class="explain" id="e_s${i}">${x.e}</div></div>`).join('');
+ $('#single').innerHTML='<h3>（一）单选题</h3>'+single.map((x,i)=>`<div class="q"><div class="stem"><span class="tag">单选</span>${i+1}. ${x.q}</div>${x.o.map((o,j)=>`<button class="opt" data-t="s${i}" data-i="${j}" onclick="pick('s${i}',${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}<div class="explain" id="e_s${i}"><b>解析：</b>${x.e}</div></div>`).join('');
 }
 function renderMulti(){
- $('#multi').innerHTML='<h3>（二）多选题</h3>'+multi.map((x,i)=>`<div class="q"><div class="stem"><span class="tag">多选</span>${i+1}. ${x.q}</div>${x.o.map((o,j)=>`<button class="opt" data-t="m${i}" data-i="${j}" onclick="pickMulti('m${i}',${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}<div><button class="act" onclick="checkMulti('m${i}',${i})">提交本题</button></div><div class="explain" id="e_m${i}">${x.e}</div></div>`).join('');
+ $('#multi').innerHTML='<h3>（二）多选题</h3>'+multi.map((x,i)=>`<div class="q"><div class="stem"><span class="tag">多选</span>${i+1}. ${x.q}</div>${x.o.map((o,j)=>`<button class="opt" data-t="m${i}" data-i="${j}" onclick="pickMulti('m${i}',${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}<div><button class="act" onclick="checkMulti('m${i}',${i})">提交本题</button></div><div class="explain" id="e_m${i}"><b>解析：</b>${x.e}</div></div>`).join('');
 }
 function applyState(){
  single.forEach((x,i)=>{const v=state['s'+i];if(v==null)return;const btns=document.querySelectorAll(`[data-t="s${i}"]`);btns.forEach((b,j)=>{if(j===x.a)b.classList.add('right');if(j===v&&j!==x.a)b.classList.add('wrong');});document.getElementById('e_s'+i).classList.add('show');});
@@ -261,7 +261,7 @@ function renderWrong(){
  const host=document.getElementById('wrongList');if(!host)return;
  const list=wrongItems();
  if(!list.length){host.innerHTML='<p class="small">暂无错题。单选题答错、多选题提交错误、填空题检查错误会自动进入这里。</p>';return;}
- host.innerHTML=list.map(it=>`<div class="wrong-item"><div class="wq"><span class="pill">${it.kind}</span>${it.x.q}</div><div class="wa">你的答案：${it.your}</div><div class="wb">正确答案：${it.right}</div><div><button class="act" onclick="redoWrong('${it.type}',${it.i})">重做本题</button></div></div>`).join('');
+ host.innerHTML=list.map(it=>{const ex=it.x.e||it.x.ans||'';return `<div class="wrong-item"><div class="wq"><span class="pill">${it.kind}</span>${it.x.q}</div><div class="wa">你的答案：${it.your}</div><div class="wb">正确答案：${it.right}</div><div class="wa"><b>错误解析：</b>${ex}</div><div><button class="act" onclick="redoWrong('${it.type}',${it.i})">重做本题</button></div></div>`;}).join('');
 }
 function redoWrong(type,i){
  if(type==='s'){delete state['s'+i];save();renderSingle();applyState();setTimeout(()=>{const el=document.querySelector('[data-t="s'+i+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
