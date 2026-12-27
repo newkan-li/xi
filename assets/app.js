@@ -223,6 +223,7 @@ const KEY='xi_final_review_v1';
 let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 const $=s=>document.querySelector(s);
+function fbHTML(ok,right,e){return '<b style="color:'+(ok?'#147a4b':'#b3261e')+'">'+(ok?'✅ 回答正确':'❌ 回答错误，正确答案：'+right)+'</b><br><b>解析：</b>'+e;}
 function renderSingle(){
  $('#single').innerHTML='<h3>（一）单选题</h3>'+single.map((x,i)=>`<div class="q"><div class="stem"><span class="tag">单选</span>${i+1}. ${x.q}</div>${x.o.map((o,j)=>`<button class="opt" data-t="s${i}" data-i="${j}" onclick="pick('s${i}',${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}<div class="explain" id="e_s${i}"><b>解析：</b>${x.e}</div></div>`).join('');
 }
@@ -230,13 +231,13 @@ function renderMulti(){
  $('#multi').innerHTML='<h3>（二）多选题</h3>'+multi.map((x,i)=>`<div class="q"><div class="stem"><span class="tag">多选</span>${i+1}. ${x.q}</div>${x.o.map((o,j)=>`<button class="opt" data-t="m${i}" data-i="${j}" onclick="pickMulti('m${i}',${i},${j})">${'ABCD'[j]}. ${o}</button>`).join('')}<div><button class="act" onclick="checkMulti('m${i}',${i})">提交本题</button></div><div class="explain" id="e_m${i}"><b>解析：</b>${x.e}</div></div>`).join('');
 }
 function applyState(){
- single.forEach((x,i)=>{const v=state['s'+i];if(v==null)return;const btns=document.querySelectorAll(`[data-t="s${i}"]`);btns.forEach((b,j)=>{if(j===x.a)b.classList.add('right');if(j===v&&j!==x.a)b.classList.add('wrong');});document.getElementById('e_s'+i).classList.add('show');});
- multi.forEach((x,i)=>{const v=state['m'+i];if(!v)return;const btns=document.querySelectorAll(`[data-t="m${i}"]`);btns.forEach((b,j)=>{if(x.a.includes(j))b.classList.add('right');else if(v.includes(j))b.classList.add('wrong');});document.getElementById('e_m'+i).classList.add('show');});
+ single.forEach((x,i)=>{const v=state['s'+i];if(v==null)return;const btns=document.querySelectorAll(`[data-t="s${i}"]`);btns.forEach((b,j)=>{if(j===x.a)b.classList.add('right');if(j===v&&j!==x.a)b.classList.add('wrong');});const es=document.getElementById('e_s'+i);es.innerHTML=fbHTML(v===x.a,'ABCD'[x.a],x.e);es.classList.add('show');});
+ multi.forEach((x,i)=>{const v=state['m'+i];if(!v)return;const btns=document.querySelectorAll(`[data-t="m${i}"]`);btns.forEach((b,j)=>{if(x.a.includes(j))b.classList.add('right');else if(v.includes(j))b.classList.add('wrong');});const em=document.getElementById('e_m'+i);const cur=v||[];const ok=cur.length===x.a.length&&x.a.every(k=>cur.includes(k));em.innerHTML=fbHTML(ok,x.a.map(k=>'ABCD'[k]).join(''),x.e);em.classList.add('show');});
  updateScore();
 }
-function pick(t,i,j){state[t]=j;save();const x=single[i];document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(k===x.a)b.classList.add('right');if(k===j&&j!==x.a)b.classList.add('wrong');});document.getElementById('e_'+t).classList.add('show');updateScore();renderWrong();}
+function pick(t,i,j){state[t]=j;save();const x=single[i];document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(k===x.a)b.classList.add('right');if(k===j&&j!==x.a)b.classList.add('wrong');});const es=document.getElementById('e_'+t);es.innerHTML=fbHTML(j===x.a,'ABCD'[x.a],x.e);es.classList.add('show');updateScore();renderWrong();}
 function pickMulti(t,i,j){const cur=new Set(state[t]||[]);if(cur.has(j))cur.delete(j);else cur.add(j);state[t]=[...cur].sort();save();document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');b.classList.toggle('sel',cur.has(k));});}
-function checkMulti(t,i){const x=multi[i],cur=state[t]||[];const ok=cur.length===x.a.length&&x.a.every(v=>cur.includes(v));document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(x.a.includes(k))b.classList.add('right');else if(cur.includes(k))b.classList.add('wrong');});document.getElementById('e_'+t).classList.add('show');state[t+'_ok']=ok?1:0;save();updateScore();renderWrong();}
+function checkMulti(t,i){const x=multi[i],cur=state[t]||[];const ok=cur.length===x.a.length&&x.a.every(v=>cur.includes(v));document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(x.a.includes(k))b.classList.add('right');else if(cur.includes(k))b.classList.add('wrong');});const em=document.getElementById('e_'+t);em.innerHTML=fbHTML(ok,x.a.map(k=>'ABCD'[k]).join(''),x.e);em.classList.add('show');state[t+'_ok']=ok?1:0;save();updateScore();renderWrong();}
 function updateScore(){let done=0,ok=0;single.forEach((x,i)=>{if(state['s'+i]==null)return;done++;if(state['s'+i]===x.a)ok++;});multi.forEach((x,i)=>{if(!state['m'+i]||!state['m'+i].length)return;done++;const cur=state['m'+i];if(cur.length===x.a.length&&x.a.every(v=>cur.includes(v)))ok++;});const total=single.length+multi.length;document.getElementById('score').textContent=`选择题已做 ${done}/${total}，答对 ${ok} 题`;document.getElementById('bar').style.width=(done/total*100)+'%';}
 function renderFills(){
  $('#fills').innerHTML=fills.map((x,i)=>{
