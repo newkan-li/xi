@@ -284,8 +284,8 @@ function renderStats(){
  h+=rows.map(r=>`<tr><td>${r.name}</td><td>${r.done}/${r.total}</td><td>${r.ok}</td><td>${r.done?Math.round(r.ok*100/r.done)+'%':'—'}</td></tr>`).join('')+`</tbody></table><p class="small">目标参考：客观题正确率达到80%以上、错题清零，可进入模拟卷或重点背诵。</p>`;
  host.innerHTML=h;
 }
-function openWrongDrawer(){renderWrong();const d=document.getElementById('wrongDrawer');if(d)d.classList.add('open');}
-function closeWrongDrawer(){const d=document.getElementById('wrongDrawer');if(d)d.classList.remove('open');}
+function openWrongDrawer(){renderWrong();const d=document.getElementById('wrongDrawer');if(d)d.classList.add('open');document.body.classList.add('wrong-open');}
+function closeWrongDrawer(){const d=document.getElementById('wrongDrawer');if(d)d.classList.remove('open');document.body.classList.remove('wrong-open');}
 function toggleWrongDrawer(){const d=document.getElementById('wrongDrawer');if(d&&d.classList.contains('open'))closeWrongDrawer();else openWrongDrawer();}
 function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderStats();}
 renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderStats();
