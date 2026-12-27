@@ -90,9 +90,9 @@ function applyState(){
  multi.forEach((x,i)=>{const v=state['m'+i];if(!v)return;const btns=document.querySelectorAll(`[data-t="m${i}"]`);btns.forEach((b,j)=>{if(x.a.includes(j))b.classList.add('right');else if(v.includes(j))b.classList.add('wrong');});document.getElementById('e_m'+i).classList.add('show');});
  updateScore();
 }
-function pick(t,i,j){state[t]=j;save();const x=single[i];document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(k===x.a)b.classList.add('right');if(k===j&&j!==x.a)b.classList.add('wrong');});document.getElementById('e_'+t).classList.add('show');updateScore();}
+function pick(t,i,j){state[t]=j;save();const x=single[i];document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(k===x.a)b.classList.add('right');if(k===j&&j!==x.a)b.classList.add('wrong');});document.getElementById('e_'+t).classList.add('show');updateScore();renderWrong();}
 function pickMulti(t,i,j){const cur=new Set(state[t]||[]);if(cur.has(j))cur.delete(j);else cur.add(j);state[t]=[...cur].sort();save();document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');b.classList.toggle('sel',cur.has(k));});}
-function checkMulti(t,i){const x=multi[i],cur=state[t]||[];const ok=cur.length===x.a.length&&x.a.every(v=>cur.includes(v));document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(x.a.includes(k))b.classList.add('right');else if(cur.includes(k))b.classList.add('wrong');});document.getElementById('e_'+t).classList.add('show');state[t+'_ok']=ok?1:0;save();updateScore();}
+function checkMulti(t,i){const x=multi[i],cur=state[t]||[];const ok=cur.length===x.a.length&&x.a.every(v=>cur.includes(v));document.querySelectorAll(`[data-t="${t}"]`).forEach((b,k)=>{b.classList.remove('right','wrong');if(x.a.includes(k))b.classList.add('right');else if(cur.includes(k))b.classList.add('wrong');});document.getElementById('e_'+t).classList.add('show');state[t+'_ok']=ok?1:0;save();updateScore();renderWrong();}
 function updateScore(){let done=0,ok=0;single.forEach((x,i)=>{if(state['s'+i]==null)return;done++;if(state['s'+i]===x.a)ok++;});multi.forEach((x,i)=>{if(!state['m'+i]||!state['m'+i].length)return;done++;const cur=state['m'+i];if(cur.length===x.a.length&&x.a.every(v=>cur.includes(v)))ok++;});const total=single.length+multi.length;document.getElementById('score').textContent=`选择题已做 ${done}/${total}，答对 ${ok} 题`;document.getElementById('bar').style.width=(done/total*100)+'%';}
 function renderFills(){
  $('#fills').innerHTML=fills.map((x,i)=>{
@@ -102,10 +102,28 @@ function renderFills(){
  }).join('');
 }
 function norm(t){return String(t||'').replace(/\s+/g,'').replace(/[；;，,。.]/g,'');}
-function checkFill(i){const x=fills[i];const ok=x.a.every((ans,k)=>norm(document.getElementById(`f_${i}_${k+1}`).value).includes(norm(ans))||norm(ans).includes(norm(document.getElementById(`f_${i}_${k+1}`).value)));document.getElementById('ef_'+i).classList.add('show');document.getElementById('ef_'+i).innerHTML=(ok?'✅ 正确。':'❌ 再核对一下。')+'参考答案：'+x.ans;}
+function checkFill(i){const x=fills[i];const ok=x.a.every((ans,k)=>norm(document.getElementById(`f_${i}_${k+1}`).value).includes(norm(ans))||norm(ans).includes(norm(document.getElementById(`f_${i}_${k+1}`).value)));state['fill'+i]=ok?1:0;save();document.getElementById('ef_'+i).classList.add('show');document.getElementById('ef_'+i).innerHTML=(ok?'✅ 正确。':'❌ 再核对一下。')+'参考答案：'+x.ans;renderWrong();}
 function renderShorts(){
  $('#shorts').innerHTML=shorts.map((x,i)=>`<div class="q"><div class="stem"><span class="tag">简答</span>${i+1}. ${x.q}</div><details><summary>查看参考答案 / 踩分点</summary><div>${x.a}</div></details><label class="mark"><input type="checkbox" id="sk_${i}" onchange="state['short${i}']=this.checked?1:0;save()"> 已背会 / 能复述</label></div>`).join('');
 }
-function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();}
+function wrongItems(){
+ const out=[];
+ single.forEach((x,i)=>{if(state['s'+i]!=null&&state['s'+i]!==x.a)out.push({type:'s',i,x,kind:'单选',your:'ABCD'[state['s'+i]],right:'ABCD'[x.a]});});
+ multi.forEach((x,i)=>{if(state['m'+i+'_ok']===0)out.push({type:'m',i,x,kind:'多选',your:(state['m'+i]||[]).map(k=>'ABCD'[k]).join('')||'未选',right:x.a.map(k=>'ABCD'[k]).join('')});});
+ fills.forEach((x,i)=>{if(state['fill'+i]===0)out.push({type:'f',i,x,kind:'填空',your:'作答不完整/错误',right:x.ans});});
+ return out;
+}
+function renderWrong(){
+ const host=document.getElementById('wrongList');if(!host)return;
+ const list=wrongItems();
+ if(!list.length){host.innerHTML='<p class="small">暂无错题。单选题答错、多选题提交错误、填空题检查错误会自动进入这里。</p>';return;}
+ host.innerHTML=list.map(it=>`<div class="wrong-item"><div class="wq"><span class="pill">${it.kind}</span>${it.x.q}</div><div class="wa">你的答案：${it.your}</div><div class="wb">正确答案：${it.right}</div><div><button class="act" onclick="redoWrong('${it.type}',${it.i})">重做本题</button></div></div>`).join('');
+}
+function redoWrong(type,i){
+ if(type==='s'){delete state['s'+i];save();renderSingle();applyState();setTimeout(()=>{const el=document.querySelector('[data-t="s'+i+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
+ else if(type==='m'){delete state['m'+i];delete state['m'+i+'_ok'];save();renderMulti();applyState();setTimeout(()=>{const el=document.querySelector('[data-t="m'+i+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
+ else{delete state['fill'+i];save();renderFills();renderWrong();setTimeout(()=>{const el=document.getElementById('f_'+i+'_1');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
+}
+function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderWrong();}
 renderSingle();renderMulti();renderFills();renderShorts();applyState();
 shorts.forEach((x,i)=>{const c=document.getElementById('sk_'+i);if(c)c.checked=!!state['short'+i];});
