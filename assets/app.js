@@ -124,6 +124,6 @@ function redoWrong(type,i){
  else if(type==='m'){delete state['m'+i];delete state['m'+i+'_ok'];save();renderMulti();applyState();setTimeout(()=>{const el=document.querySelector('[data-t="m'+i+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
  else{delete state['fill'+i];save();renderFills();renderWrong();setTimeout(()=>{const el=document.getElementById('f_'+i+'_1');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
 }
-function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderWrong();}
-renderSingle();renderMulti();renderFills();renderShorts();applyState();
+function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();}
+renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();
 shorts.forEach((x,i)=>{const c=document.getElementById('sk_'+i);if(c)c.checked=!!state['short'+i];});
