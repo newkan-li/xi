@@ -81,3 +81,18 @@ html[data-theme="sepia"] #themebar{background:rgba(251,245,230,.94)}
 #themebar button.on{background:var(--red);color:#fff}
 html[data-theme="dark"] #themebar button.on{background:var(--red);color:#12161c}
 @media(max-width:600px){.hero h1{font-size:21px}section{padding:14px 12px}.wrap{padding-top:50px}#themebar{top:6px;right:8px;transform:scale(.92);transform-origin:top right}.wrong-fab{top:54px;right:10px}}
+/* 访问密码门 */
+body.locked{overflow:hidden}
+#gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--bg);background:linear-gradient(160deg,var(--bg),var(--card2));padding:20px}
+#gate.hide{display:none}
+#gate .gatebox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px rgba(20,30,60,.18);padding:30px 28px;width:100%;max-width:380px}
+#gate h2{margin:0 0 4px;font-size:21px;letter-spacing:-.02em;color:var(--ink)}
+#gate p.sub{margin:0 0 18px;font-size:13.5px;color:var(--sub)}
+#gate input[type=password]{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:12px;outline:none;background:var(--opt);color:var(--ink)}
+#gate input[type=password]:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(179,38,30,.16)}
+#gate button{width:100%;margin-top:16px;padding:12px;font-size:16px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer;font-weight:600}
+#gate button:disabled{opacity:.6;cursor:default}
+#gate .err{margin-top:12px;font-size:13px;color:var(--bad);min-height:18px}
+#gate .hint{margin-top:10px;font-size:12px;color:var(--sub);text-align:center}
+html[data-theme="dark"] #gate .gatebox{box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#themebar{box-shadow:0 2px 10px rgba(20,30,60,.18)}
