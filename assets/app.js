@@ -221,7 +221,7 @@ shorts.push(
 );
 const KEY='xi_final_review_v1';
 let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(typeof renderStats==='function')renderStats();}
 const $=s=>document.querySelector(s);
 function fbHTML(ok,right,e){return '<b style="color:'+(ok?'#147a4b':'#b3261e')+'">'+(ok?'✅ 回答正确':'❌ 回答错误，正确答案：'+right)+'</b><br><b>解析：</b>'+e;}
 function renderSingle(){
@@ -269,6 +269,20 @@ function redoWrong(type,i){
  else if(type==='m'){delete state['m'+i];delete state['m'+i+'_ok'];save();renderMulti();applyState();setTimeout(()=>{const el=document.querySelector('[data-t="m'+i+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
  else{delete state['fill'+i];save();renderFills();renderWrong();setTimeout(()=>{const el=document.getElementById('f_'+i+'_1');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},0);}
 }
-function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();}
-renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();
+function renderStats(){
+ const host=document.getElementById('statsBox');if(!host)return;
+ const rows=[
+  {name:'单选题',total:single.length,done:single.filter((x,i)=>state['s'+i]!=null).length,ok:single.filter((x,i)=>state['s'+i]===x.a).length},
+  {name:'多选题',total:multi.length,done:multi.filter((x,i)=>state['m'+i+'_ok']!=null).length,ok:multi.filter((x,i)=>state['m'+i+'_ok']===1).length},
+  {name:'填空题',total:fills.length,done:fills.filter((x,i)=>state['fill'+i]!=null).length,ok:fills.filter((x,i)=>state['fill'+i]===1).length},
+  {name:'简答题（已背）',total:shorts.length,done:shorts.filter((x,i)=>state['short'+i]===1).length,ok:shorts.filter((x,i)=>state['short'+i]===1).length}
+ ];
+ const obj=rows.slice(0,3),tot=obj.reduce((a,r)=>a+r.total,0),done=obj.reduce((a,r)=>a+r.done,0),ok=obj.reduce((a,r)=>a+r.ok,0);
+ const rate=done?Math.round(ok*100/done):0,pct=tot?Math.round(done*100/tot):0;
+ let h=`<div class="small">客观题进度：<b>${done}/${tot}</b>（${pct}%）　正确率：<b>${done?rate+'%':'—'}</b>　错题：<b>${wrongItems().length}</b> 题</div><div class="progress"><i style="width:${pct}%"></i></div><table class="tbl"><thead><tr><th>题型</th><th>已做/总数</th><th>答对</th><th>正确率</th></tr></thead><tbody>`;
+ h+=rows.map(r=>`<tr><td>${r.name}</td><td>${r.done}/${r.total}</td><td>${r.ok}</td><td>${r.done?Math.round(r.ok*100/r.done)+'%':'—'}</td></tr>`).join('')+`</tbody></table><p class="small">目标参考：客观题正确率达到80%以上、错题清零，可进入模拟卷或重点背诵。</p>`;
+ host.innerHTML=h;
+}
+function resetQuiz(){if(!confirm('清空本页做题记录？'))return;state={};try{localStorage.removeItem(KEY)}catch(e){}renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderStats();}
+renderSingle();renderMulti();renderFills();renderShorts();applyState();renderWrong();renderStats();
 shorts.forEach((x,i)=>{const c=document.getElementById('sk_'+i);if(c)c.checked=!!state['short'+i];});
